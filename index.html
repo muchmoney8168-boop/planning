@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#5267d8">
+  <meta name="description" content="離線讀書計畫管理器">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>讀書計畫</title>
+  <style>
+    :root{--bg:#f4f6fb;--card:#fff;--ink:#20243a;--muted:#737991;--line:#e6e9f2;--primary:#5267d8;--soft:#eef0ff;--green:#21865b;--danger:#c34c58;--shadow:0 8px 24px #26345a0d}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom))}
+    button,input,select{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:auto;padding:18px 15px 40px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:5px 0 18px}.brand{display:flex;align-items:center;gap:10px}.logo{width:43px;height:43px;border-radius:14px;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:23px}.brand h1{font-size:21px;margin:0}.brand p{font-size:12px;color:var(--muted);margin:3px 0 0}
+    .pill{font-size:11px;background:#e8f7ef;color:var(--green);padding:6px 9px;border-radius:20px;white-space:nowrap}
+    nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;background:#e9ecf5;padding:5px;border-radius:14px;margin-bottom:15px}
+    nav button{border:0;background:transparent;padding:11px 5px;border-radius:10px;color:var(--muted);font-weight:650;font-size:13px}nav button.active{background:#fff;color:var(--primary);box-shadow:0 2px 8px #1e2b4b12}
+    .panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:12px;box-shadow:var(--shadow)}
+    h2{font-size:17px;margin:0 0 5px}h3{font-size:14px;margin:0}.sub{font-size:12px;color:var(--muted);margin:0 0 13px;line-height:1.5}
+    label{display:block;font-size:12px;color:var(--muted);font-weight:650;margin:10px 0 6px}input,select{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:12px;color:var(--ink);outline:none}input:focus,select:focus{border-color:var(--primary)}
+    .row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}.btn{border:0;border-radius:11px;padding:11px 13px;font-weight:700;background:var(--primary);color:#fff}.btn.secondary{background:var(--soft);color:var(--primary)}.btn.ghost{background:#f4f5f9;color:var(--muted)}.btn.danger{background:#fff0f1;color:var(--danger)}.btn.small{padding:7px 9px;font-size:12px}.btn:disabled{opacity:.4;cursor:not-allowed}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}.stat b{font-size:22px;display:block}.stat span{font-size:11px;color:var(--muted)}
+    .task{border:1px solid var(--line);border-radius:13px;padding:11px;margin-top:8px;background:#fff}.tasktop{display:flex;align-items:flex-start;gap:9px}.taskmain{flex:1;min-width:0}.tasktitle{font-size:14px;font-weight:700;overflow-wrap:anywhere}.meta{font-size:11px;color:var(--muted);margin-top:4px}.task.done .tasktitle{text-decoration:line-through;color:#9298a8}.task.done{background:#f8faf9}
+    .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}.actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}.actions button{border:0;background:#f2f4f8;color:#68708a;border-radius:8px;padding:6px 8px;font-size:11px}
+    .categoryhead{display:flex;justify-content:space-between;align-items:center;margin:14px 0 4px;font-size:13px;font-weight:750}.empty{text-align:center;color:var(--muted);font-size:13px;padding:22px 8px}
+    .dayhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.progress{height:7px;background:#edf0f6;border-radius:10px;overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:var(--green);border-radius:10px}
+    .period{margin-top:12px}.periodtitle{display:flex;align-items:center;gap:7px;font-weight:750;font-size:14px;margin-bottom:7px}.periodtitle span:last-child{margin-left:auto;color:var(--muted);font-size:11px;font-weight:500}
+    .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}.calday{border:1px solid var(--line);background:#fff;border-radius:9px;min-height:47px;padding:6px 2px;text-align:center;color:var(--ink);font-size:11px}.calday b{display:block;font-size:13px;margin-bottom:3px}.calday.has:after{content:"";display:block;width:4px;height:4px;border-radius:50%;background:var(--primary);margin:3px auto 0}.calday.selected{border:2px solid var(--primary);background:var(--soft);color:var(--primary)}
+    .notice{font-size:11px;color:var(--muted);line-height:1.55}.hidden{display:none!important}.filebtn{position:relative;overflow:hidden}.filebtn input{position:absolute;inset:0;opacity:0}
+    footer{text-align:center;color:#9aa0b1;font-size:10px;padding:14px}
+    @media(min-width:600px){.app{padding:25px}.stats{gap:12px}.stat{padding:16px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo">✦</div><div><h1>讀書計畫</h1><p>把目標拆小，一天一天完成</p></div></div>
+    <span class="pill" id="saveStatus">● 自動保存</span>
+  </header>
+  <nav>
+    <button class="active" data-tab="todo">① 待辦清單</button>
+    <button data-tab="planner">② 每日排程</button>
+    <button data-tab="progress">③ 進度總覽</button>
+  </nav>
+
+  <section id="todo" class="panel active">
+    <div class="stats">
+      <div class="stat"><b id="allCount">0</b><span>全部事項</span></div>
+      <div class="stat"><b id="pendingCount">0</b><span>尚未安排</span></div>
+      <div class="stat"><b id="scheduledCount">0</b><span>已排入計畫</span></div>
+    </div>
+    <div class="card">
+      <h2>新增待辦事項</h2><p class="sub">先依照科目或類別整理任務，再安排日期。</p>
+      <label for="category">類別／科目</label><input id="category" list="categoryOptions" placeholder="例如：數學、英文、物理">
+      <datalist id="categoryOptions"></datalist>
+      <label for="title">待辦事項</label><input id="title" placeholder="例如：完成數學第三章講義">
+      <div class="row"><div><label for="minutes">預估時間（分鐘）</label><input id="minutes" type="number" min="5" step="5" value="60"></div><div><label for="color">類別顏色</label><select id="color"><option value="#6478df">藍紫</option><option value="#269b83">青綠</option><option value="#e19a43">橘黃</option><option value="#d66b83">粉紅</option><option value="#8a70bd">紫色</option><option value="#5892bd">藍色</option></select></div></div>
+      <button class="btn" id="addTask" style="width:100%;margin-top:13px">＋ 新增到待辦清單</button>
+    </div>
+    <div class="card"><div class="dayhead"><h2>尚未安排</h2><span class="meta" id="pendingLabel">0 項</span></div><div id="pendingList"></div></div>
+  </section>
+
+  <section id="planner" class="panel">
+    <div class="card">
+      <div class="dayhead"><div><h2>每日讀書計畫</h2><p class="sub" style="margin:4px 0 0">2026/12/21 ～ 2027/01/17</p></div><button class="btn secondary small" id="todayBtn">今天</button></div>
+      <div class="calendar" id="calendar"></div>
+      <label for="selectedDate">選擇日期</label><input id="selectedDate" type="date" min="2026-12-21" max="2027-01-17" value="2026-12-21">
+      <div class="progress"><i id="dayProgress" style="width:0%"></i></div><div class="meta" id="daySummary">尚未安排事項</div>
+    </div>
+    <div class="card">
+      <h2>把待辦事項排進這一天</h2><p class="sub">選擇任務與時段。可隨時移動或調整順序。</p>
+      <label for="scheduleTask">待辦事項</label><select id="scheduleTask"><option value="">選擇尚未安排的事項</option></select>
+      <label for="schedulePeriod">時段</label><select id="schedulePeriod"><option>早上</option><option>中午</option><option>晚上</option></select>
+      <button class="btn" id="scheduleBtn" style="width:100%;margin-top:12px">＋ 加入當日計畫</button>
+    </div>
+    <div class="card" id="dailyPlan"></div>
+  </section>
+
+  <section id="progress" class="panel">
+    <div class="card"><h2>整體進度</h2><p class="sub">完成任務後，記得在每日排程勾選完成。</p><div class="stats"><div class="stat"><b id="totalTasks">0</b><span>全部任務</span></div><div class="stat"><b id="doneTasks">0</b><span>已完成</span></div><div class="stat"><b id="overallRate">0%</b><span>完成率</span></div></div><div class="progress"><i id="overallProgress" style="width:0%"></i></div></div>
+    <div class="card"><h2>各科目進度</h2><div id="categoryProgress"></div></div>
+    <div class="card"><h2>資料備份</h2><p class="sub">資料會自動存在這台手機的瀏覽器。建議定期匯出備份，避免清除瀏覽資料造成遺失。</p><div class="row"><button class="btn secondary" id="exportBtn">匯出備份</button><label class="btn secondary filebtn" style="text-align:center;margin:0">匯入備份<input id="importFile" type="file" accept="application/json"></label></div><button class="btn danger" id="clearBtn" style="width:100%;margin-top:10px">清空所有資料</button></div>
+  </section>
+  <footer>離線可用 · 自動保存於本機 · 建議定期匯出備份</footer>
+</div>
+<script>
+(() => {
+  const START='2026-12-21', END='2027-01-17', KEY='study-planner-v1';
+  let tasks=[];
+  let selectedDate=START;
+  const $=id=>document.getElementById(id);
+  const periods=['早上','中午','晚上'];
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const dateObj=s=>new Date(s+'T12:00:00');
+  const fmt=s=>`${dateObj(s).getMonth()+1}/${dateObj(s).getDate()}`;
+  function save(){localStorage.setItem(KEY,JSON.stringify(tasks));$('saveStatus').textContent='● 已自動保存';}
+  function load(){try{tasks=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(tasks))tasks=[];}catch{tasks=[];}}
+  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+  function switchTab(tab){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===tab));}
+  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+  function categories(){return [...new Set(tasks.map(t=>t.category))].sort((a,b)=>a.localeCompare(b,'zh-Hant'))}
+  function renderTodo(){
+    const pending=tasks.filter(t=>!t.date);
+    $('allCount').textContent=tasks.length;$('pendingCount').textContent=pending.length;$('scheduledCount').textContent=tasks.length-pending.length;$('pendingLabel').textContent=pending.length+' 項';
+    $('categoryOptions').innerHTML=categories().map(c=>`<option value="${esc(c)}">`).join('');
+    const groups={};pending.forEach(t=>(groups[t.category]??=[]).push(t));
+    $('pendingList').innerHTML=Object.keys(groups).length?Object.entries(groups).map(([cat,arr])=>`<div class="categoryhead"><span><i class="dot" style="background:${arr[0].color}"></i>${esc(cat)}</span><span class="meta">${arr.length} 項</span></div>${arr.map(t=>taskCard(t,false)).join('')}`).join(''):'<div class="empty">目前沒有待辦事項。先新增科目與讀書任務吧！</div>';
+    $('scheduleTask').innerHTML='<option value="">選擇尚未安排的事項</option>'+pending.map(t=>`<option value="${t.id}">${esc(t.category)}｜${esc(t.title)}</option>`).join('');
+  }
+  function taskCard(t,scheduled){
+    return `<div class="task ${t.done?'done':''}"><div class="tasktop"><div class="taskmain"><div class="tasktitle"><i class="dot" style="background:${t.color}"></i>${esc(t.title)}</div><div class="meta">${esc(t.category)} · 約 ${Number(t.minutes)||0} 分鐘${scheduled?' · '+fmt(t.date)+' '+esc(t.period):''}</div></div></div><div class="actions">${scheduled?`<button data-act="toggle" data-id="${t.id}">${t.done?'取消完成':'✓ 完成'}</button><button data-act="move" data-id="${t.id}">移回待辦</button><button data-act="earlier" data-id="${t.id}">↑</button><button data-act="later" data-id="${t.id}">↓</button>`:`<button data-act="edit" data-id="${t.id}">編輯</button><button data-act="delete" data-id="${t.id}">刪除</button>`}</div></div>`;
+  }
+  function renderCalendar(){
+    const d=dateObj(START), end=dateObj(END), days=[];
+    for(let x=new Date(d);x<=end;x.setDate(x.getDate()+1))days.push(new Date(x));
+    $('calendar').innerHTML=days.map(x=>{const s=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;const count=tasks.filter(t=>t.date===s).length;return `<button class="calday ${s===selectedDate?'selected':''} ${count?'has':''}" data-date="${s}"><b>${x.getDate()}</b>${['日','一','二','三','四','五','六'][x.getDay()]}</button>`}).join('');
+  }
+  function renderDay(){
+    $('selectedDate').value=selectedDate;
+    const today=tasks.filter(t=>t.date===selectedDate),done=today.filter(t=>t.done).length,rate=today.length?Math.round(done/today.length*100):0;
+    $('dayProgress').style.width=rate+'%';$('daySummary').textContent=`${today.length} 項任務 · 完成 ${done} 項（${rate}%）`;
+    $('dailyPlan').innerHTML='<h2>'+fmt(selectedDate)+' 讀書安排</h2>'+periods.map((p,i)=>{const arr=today.filter(t=>t.period===p);return `<div class="period"><div class="periodtitle"><span>${['☀️','🌤️','🌙'][i]}</span>${p}<span>${arr.length} 項 · ${arr.reduce((n,t)=>n+(Number(t.minutes)||0),0)} 分鐘</span></div>${arr.length?arr.map(t=>taskCard(t,true)).join(''):'<div class="meta">尚未安排</div>'}</div>`}).join('');
+    renderCalendar();
+  }
+  function renderProgress(){
+    const done=tasks.filter(t=>t.done).length,rate=tasks.length?Math.round(done/tasks.length*100):0;
+    $('totalTasks').textContent=tasks.length;$('doneTasks').textContent=done;$('overallRate').textContent=rate+'%';$('overallProgress').style.width=rate+'%';
+    const cats=categories();$('categoryProgress').innerHTML=cats.length?cats.map(c=>{const a=tasks.filter(t=>t.category===c),d=a.filter(t=>t.done).length,r=Math.round(d/a.length*100);return `<div style="margin:13px 0"><div class="dayhead"><b style="font-size:13px"><i class="dot" style="background:${a[0].color}"></i>${esc(c)}</b><span class="meta">${d}/${a.length} · ${r}%</span></div><div class="progress"><i style="width:${r}%;background:${a[0].color}"></i></div></div>`}).join(''):'<div class="empty">新增任務後，這裡會顯示各科進度。</div>';
+  }
+  function render(){renderTodo();renderDay();renderProgress();}
+  $('addTask').onclick=()=>{const category=$('category').value.trim(),title=$('title').value.trim(),minutes=Math.max(5,Number($('minutes').value)||60);if(!category||!title){alert('請填寫類別與待辦事項。');return;}const color=$('color').value;tasks.push({id:uid(),category,title,minutes,color,date:null,period:null,done:false});$('title').value='';save();render();};
+  $('scheduleBtn').onclick=()=>{const t=tasks.find(x=>x.id===$('scheduleTask').value);if(!t)return;if(selectedDate<START||selectedDate>END){alert('請選擇計畫期間內的日期。');return;}t.date=selectedDate;t.period=$('schedulePeriod').value;t.done=false;save();render();};
+  $('selectedDate').onchange=e=>{if(e.target.value<START||e.target.value>END){alert('日期需在 2026/12/21 至 2027/1/17 之間。');e.target.value=selectedDate;return;}selectedDate=e.target.value;renderDay();};
+  $('calendar').onclick=e=>{const b=e.target.closest('[data-date]');if(b){selectedDate=b.dataset.date;renderDay();}};
+  $('todayBtn').onclick=()=>{const now=new Date(),s=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;selectedDate=s<START?START:s>END?END:s;renderDay();};
+  document.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const t=tasks.find(x=>x.id===b.dataset.id);if(!t)return;const act=b.dataset.act;
+    if(act==='delete'){if(confirm('確定刪除這個待辦事項？'))tasks=tasks.filter(x=>x.id!==t.id);}
+    if(act==='edit'){const title=prompt('修改待辦事項名稱：',t.title);if(title===null)return;if(!title.trim())return alert('名稱不可空白。');t.title=title.trim();const m=prompt('預估時間（分鐘）：',t.minutes);if(m!==null&&Number(m)>0)t.minutes=Number(m);}
+    if(act==='toggle')t.done=!t.done;
+    if(act==='move'){t.date=null;t.period=null;t.done=false;}
+    if(act==='earlier'||act==='later'){const same=tasks.filter(x=>x.date===t.date&&x.period===t.period);const i=same.findIndex(x=>x.id===t.id),j=act==='earlier'?i-1:i+1;if(j>=0&&j<same.length){const other=same[j],a=tasks.indexOf(t),c=tasks.indexOf(other);[tasks[a],tasks[c]]=[tasks[c],tasks[a]];}}
+    save();render();
+  });
+  $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),tasks},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='讀書計畫備份.json';a.click();URL.revokeObjectURL(a.href);};
+  $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const arr=Array.isArray(data)?data:data.tasks;if(!Array.isArray(arr))throw Error();if(confirm(`將匯入 ${arr.length} 項資料並取代目前內容，確定嗎？`)){tasks=arr;save();render();alert('匯入完成。');}}catch{alert('檔案格式不正確，無法匯入。');}e.target.value='';};
+  $('clearBtn').onclick=()=>{if(confirm('確定清空所有讀書計畫？建議先匯出備份。')){tasks=[];save();render();}};
+  load();render();
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
